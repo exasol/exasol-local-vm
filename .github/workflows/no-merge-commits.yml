@@ -1,0 +1,33 @@
+# Copyright 2026 Exasol AG
+# SPDX-License-Identifier: MIT
+
+name: Enforce Linear PR History
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-linear-pr:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Reject merge commits in PR
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          MERGE_COUNT=$(git rev-list --merges --count "origin/$BASE_REF..$HEAD_SHA")
+          if [ "$MERGE_COUNT" -gt 0 ]; then
+            echo "Error: PR contains $MERGE_COUNT merge commit(s). Rebase onto $BASE_REF instead." >&2
+            exit 1
+          fi
