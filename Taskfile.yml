@@ -56,7 +56,8 @@ tasks:
     run: once
     cmds:
       - sudo apt-get update
-      - sudo apt-get install -y jq podman xz-utils qemu-user-static
+      - sudo apt-get install -y jq podman xz-utils
+      - sudo apt-get install -y qemu-user-static || sudo apt-get install -y qemu-user-binfmt
       - sudo systemctl restart systemd-binfmt
 
   build:
